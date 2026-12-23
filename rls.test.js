@@ -39,6 +39,7 @@ async function reachesBob(db, { query, write, metadata }) {
 
 async function open(name, version) {
   const db = new PGlite()
+  await db.exec(sql('stand-in.sql'))
   await db.exec(sql('base.sql'))
   await db.exec(sql(`cases/${name}/${version}.sql`))
   return db
