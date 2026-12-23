@@ -1,5 +1,7 @@
 # rls-lab
 
+[![test](https://github.com/namboit/rls-lab/actions/workflows/test.yml/badge.svg)](https://github.com/namboit/rls-lab/actions/workflows/test.yml)
+
 Five ways a Supabase app can let one customer reach another customer's data, each with a test that proves the leak and a fix that closes it.
 
 The setup is always the same: Alice belongs to org 1, Bob belongs to org 2, and Alice tries to reach Bob's projects.
@@ -23,9 +25,13 @@ You need Node 20 or later. There is no database to set up: the tests run real Po
 
 Each case has a `broken.sql` and a `fixed.sql`. The tests check that Alice gets through the broken one, that the fixed one stops her, and that she can still use her own data.
 
+## Checked against a real Supabase
+
+`npm test` uses a small imitation of Supabase ([stand-in.sql](stand-in.sql)) so it runs anywhere. [GitHub Actions](.github/workflows/test.yml) also starts a real local Supabase and runs [supabase.check.js](supabase.check.js), which signs Alice up and attacks every case through the public API with her own token. For case 5 she edits her own metadata first, as any user can.
+
 ## Limits
 
-[base.sql](base.sql) imitates the parts of Supabase these cases need: the API roles, `auth.uid()` and `auth.jwt()`. It is not a full Supabase project, and five cases are not a full audit.
+These are five common mistakes, not a full audit.
 
 ## Further reading
 
