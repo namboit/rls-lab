@@ -1,14 +1,3 @@
--- A minimal stand-in for Supabase: its two API roles, auth.uid() and auth.jwt().
-create role anon nologin;
-create role authenticated nologin;
-
-create schema auth;
-create function auth.jwt() returns jsonb language sql stable as
-  $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
-create function auth.uid() returns uuid language sql stable as
-  $$ select (auth.jwt() ->> 'sub')::uuid $$;
-grant usage on schema auth to anon, authenticated;
-
 create table orgs (id int primary key, name text not null);
 create table org_members (
   org_id int not null references orgs,
@@ -23,7 +12,7 @@ create table projects (
 alter table orgs enable row level security;
 alter table org_members enable row level security;
 
--- Supabase has historically granted table access to the API roles, so RLS is the only guard.
+-- The API roles need these grants to use a table at all. After that, RLS is the only guard.
 grant select, insert, update, delete on orgs, org_members, projects to anon, authenticated;
 
 -- Security definer so policies can read org_members without opening it to the API.
